@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Stock Summary</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Item</th>
+            <th>Type</th>
+            <th>Balance</th>
+            <th>Unit</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.item_name }}</td>
+            <td>{{ item.item_type }}</td>
+            <td>{{ item.balance }}</td>
+            <td>{{ item.base_unit }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% if session.get("role") == "admin" %}
+<a href="{{ url_for('inventory.purchase') }}" class="btn btn-primary">
+    Record Purchase
+</a>
+{% endif %}
+{% endblock %}

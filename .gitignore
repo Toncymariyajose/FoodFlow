@@ -1,0 +1,24 @@
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables
+.env
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Testing
+.pytest_cache/
+
+# Generated documents
+invoices/*
+exports/*
+
+# IDE
+.vscode/
+
+# Logs
+*.log
+database.sql

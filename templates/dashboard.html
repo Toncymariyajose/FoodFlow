@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="card shadow-sm border-0">
+
+    <div class="card-body p-4">
+
+        {% if access_denied %}
+
+        <h3 class="text-danger">
+            Access Denied
+        </h3>
+
+        <p>
+            You do not have permission to access this page.
+        </p>
+
+        {% else %}
+
+        <h2>Welcome, {{ name }}!</h2>
+
+        <p class="text-muted">
+            You are logged in successfully.
+        </p>
+
+        <div class="alert alert-success">
+
+            Login successful!
+
+        </div>
+
+        <h5>Your Role</h5>
+
+        <span class="badge bg-primary fs-6">
+            {{ role|upper }}
+        </span>
+
+        <hr>
+
+        {% if role == "admin" %}
+
+        <h5>Admin Dashboard</h5>
+
+        <p>
+            Order verification and billing module
+            will be available here.
+        </p>
+
+        {% elif role == "salesman" %}
+
+        <h5>Salesman Dashboard</h5>
+
+        <p>
+            Customer order management will be
+            available here.
+        </p>
+
+        {% elif role == "production" %}
+
+        <h5>Production Dashboard</h5>
+
+        <p>
+            Production and inventory management
+            will be available here.
+        </p>
+
+        {% elif role == "accountant" %}
+
+        <h5>Accountant Dashboard</h5>
+
+        <p>
+            Financial and audit reports will
+            be available here.
+        </p>
+
+        {% elif role == "owner" %}
+
+        <h5>Owner Dashboard</h5>
+
+        <p>
+            Business summary will be available here.
+        </p>
+
+        {% endif %}
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

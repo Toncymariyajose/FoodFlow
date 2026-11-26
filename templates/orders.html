@@ -1,0 +1,163 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h2>Sales Orders</h2>
+
+{% if session.get("role", "").lower() == "salesman" %}
+<form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Customer</label>
+    <select name="customer_id" class="form-select" required>
+        {% for c in customers %}
+        <option value="{{ c.customer_id }}">
+            {{ c.customer_name }}
+        </option>
+        {% endfor %}
+    </select>
+
+    <label class="mt-2">Product</label>
+    <select name="product_id" class="form-select" required>
+        {% for p in products %}
+        <option value="{{ p.product_id }}">
+            {{ p.product_name }} {{ p.pack_size_g }} g
+        </option>
+        {% endfor %}
+    </select>
+
+    <label class="mt-2">Quantity</label>
+    <input name="quantity" type="number" min="1" class="form-control" required>
+
+    <button class="btn btn-primary mt-3">
+        Submit Order
+    </button>
+</form>
+{% endif %}
+
+
+<table class="table mt-4">
+
+    <thead>
+        <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Quantity</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+
+        {% for o in orders %}
+        <tr>
+
+            <td>{{ o.order_id }}</td>
+
+            <td>{{ o.customer_name }}</td>
+
+            <td>{{ o.quantity }}</td>
+
+            <td>{{ o.status }}</td>
+
+            <td>
+
+                {% if session.get("role", "").lower() == "admin"
+                and o.status == "submitted" %}
+
+                <form method="POST" action="{{ url_for('sales.approve',
+                                      order_id=o.order_id) }}">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button class="btn btn-success btn-sm">
+                        Approve
+                    </button>
+
+                </form>
+
+
+                {% elif session.get("role", "").lower() == "admin"
+                and o.status == "approved" %}
+
+                <form method="POST" action="{{ url_for('billing.create_invoice',
+                                      order_id=o.order_id) }}">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button class="btn btn-primary btn-sm">
+                        Generate Invoice
+                    </button>
+
+                </form>
+
+
+                {% elif session.get("role", "").lower() == "admin"
+                and o.status == "invoiced" %}
+
+                <form method="POST" action="{{ url_for('billing.dispatch_order',
+                                      order_id=o.order_id) }}">
+
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                    <button class="btn btn-warning btn-sm" onclick="return confirm('Dispatch this order?')">
+                        Dispatch
+                    </button>
+
+                </form>
+
+
+                {% elif o.status == "dispatched" %}
+
+                <span class="badge bg-success">
+                    Dispatched
+                </span>
+
+                {% endif %}
+
+            </td>
+
+        </tr>
+        {% endfor %}
+
+    </tbody>
+
+</table>
+
+
+{% if session.get("role", "").lower() == "accountant" %}
+
+<hr>
+
+<h3>Record Invoice Payment</h3>
+
+<p>Enter the invoice ID and payment amount.</p>
+
+<form method="POST" id="paymentForm">
+
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <label>Invoice ID</label>
+
+    <input type="number" name="invoice_id" class="form-control" min="1" required>
+
+    <label class="mt-2">Payment Amount (₹)</label>
+
+    <input type="number" name="amount" class="form-control" min="0.01" step="0.01" required>
+
+    <button type="submit" class="btn btn-success mt-3">
+        Record Payment
+    </button>
+
+</form>
+
+<script>
+    document.getElementById("paymentForm").addEventListener("submit", function (e) {
+        const invoiceId = this.invoice_id.value;
+        this.action = "/payment/" + invoiceId;
+    });
+</script>
+
+{% endif %}
+
+{% endblock %}

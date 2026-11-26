@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FoodFlow Reports</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            padding: 25px;
+        }
+
+        h1 {
+            color: #245c45;
+        }
+
+        h2 {
+            color: #245c45;
+            margin-top: 30px;
+        }
+
+        .report-section {
+            background: white;
+            padding: 20px;
+            margin-bottom: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #245c45;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f7f4;
+        }
+
+        .amount {
+            font-weight: bold;
+            color: #245c45;
+        }
+
+        /* CSV Download Buttons */
+        .download-btn {
+            display: inline-block;
+            background: #245c45;
+            color: white;
+            padding: 10px 16px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+
+        .download-btn:hover {
+            background: #17432f;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>FoodFlow – Reports Dashboard</h1>
+
+    <!-- STOCK SUMMARY -->
+    <div class="report-section">
+
+        <h2>1. Stock Summary</h2>
+
+        <a class="download-btn" href="{{ url_for('reports.export_stock') }}">
+            Download Stock CSV
+        </a>
+
+        <table>
+            <tr>
+                <th>Item Name</th>
+                <th>Unit</th>
+                <th>Current Stock</th>
+            </tr>
+
+            {% for item in stock_report %}
+            <tr>
+                <td>{{ item.item_name }}</td>
+                <td>{{ item.base_unit }}</td>
+                <td>{{ "%.3f"|format(item.current_stock|float) }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+
+    <!-- GST REPORT -->
+    <div class="report-section">
+
+        <h2>2. Sales and GST Report</h2>
+
+        <a class="download-btn" href="{{ url_for('reports.export_gst') }}">
+            Download GST CSV
+        </a>
+
+        <table>
+            <tr>
+                <th>Invoice ID</th>
+                <th>Order ID</th>
+                <th>Taxable Amount</th>
+                <th>CGST</th>
+                <th>SGST</th>
+                <th>IGST</th>
+                <th>Total Amount</th>
+            </tr>
+
+            {% for invoice in gst_report %}
+            <tr>
+                <td>{{ invoice.invoice_id }}</td>
+                <td>{{ invoice.order_id }}</td>
+                <td>₹{{ "%.2f"|format(invoice.taxable_amount|float) }}</td>
+                <td>₹{{ "%.2f"|format(invoice.cgst|float) }}</td>
+                <td>₹{{ "%.2f"|format(invoice.sgst|float) }}</td>
+                <td>₹{{ "%.2f"|format(invoice.igst|float) }}</td>
+                <td class="amount">
+                    ₹{{ "%.2f"|format(invoice.total_amount|float) }}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+
+    <!-- OUTSTANDING PAYMENTS -->
+    <div class="report-section">
+
+        <h2>3. Outstanding Payment Report</h2>
+
+        <a class="download-btn" href="{{ url_for('reports.export_payments') }}">
+            Download Payments CSV
+        </a>
+
+        <table>
+            <tr>
+                <th>Invoice ID</th>
+                <th>Order ID</th>
+                <th>Invoice Total</th>
+                <th>Paid</th>
+                <th>Outstanding</th>
+            </tr>
+
+            {% for payment in payment_report %}
+            <tr>
+                <td>{{ payment.invoice_id }}</td>
+                <td>{{ payment.order_id }}</td>
+                <td>
+                    ₹{{ "%.2f"|format(payment.total_amount|float) }}
+                </td>
+                <td>
+                    ₹{{ "%.2f"|format(payment.paid|float) }}
+                </td>
+                <td class="amount">
+                    ₹{{ "%.2f"|format(payment.outstanding|float) }}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+    </div>
+
+
+    <!-- PRODUCTION COST -->
+    <div class="report-section">
+
+        <h2>4. Production Cost Report</h2>
+
+        <a class="download-btn" href="{{ url_for('reports.export_production') }}">
+            Download Production CSV
+        </a>
+
+        <table>
+            <tr>
+                <th>Run ID</th>
+                <th>Product</th>
+                <th>Expected Output</th>
+                <th>Actual Output</th>
+                <th>Material Cost</th>
+                <th>Labour Cost</th>
+                <th>Gas Cost</th>
+                <th>Total Cost</th>
+                <th>Cost Per Packet</th>
+            </tr>
+
+            {% for run in production_report %}
+            <tr>
+                <td>{{ run.run_id }}</td>
+                <td>{{ run.product_name }}</td>
+                <td>{{ run.expected_output }}</td>
+                <td>{{ run.actual_output }}</td>
+
+                <td>₹{{ "%.2f"|format(run.material_cost|float) }}</td>
+                <td>₹{{ "%.2f"|format(run.labour_cost|float) }}</td>
+                <td>₹{{ "%.2f"|format(run.gas_cost|float) }}</td>
+
+                <td class="amount">
+                    ₹{{ "%.2f"|format(run.total_cost) }}
+                </td>
+
+                <td>
+                    ₹{{ "%.2f"|format(run.cost_per_packet) }}
+                </td>
+            </tr>
+
+            {% else %}
+            <tr>
+                <td colspan="9">No production records available.</td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+    </div>
+
+</body>
+
+</html>
